@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -25,70 +26,50 @@ pipeline {
         }
 
         stage('Build JAR') {
-    steps {
-        bat 'mvn clean package -DskipTests'
-    }
-}
+            steps {
+                bat 'mvn clean package -DskipTests'
+            }
+        }
 
-      stage('Build Docker Image') {
-    steps {
-        bat 'docker build -t spring-app .'
-    }
-}
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t spring-app .'
+            }
+        }
 
-        stage('Run Docker Container If Not Running') {
+        stage('Run Docker Container') {
             steps {
                 script {
+                    echo 'Removing old container if it exists...'
 
-                    def isRunning = bat(
-                        script: '@docker ps -q -f "name=^${CONTAINER_NAME}$"',
-                        returnStdout: true
-                    ).trim()
+                    bat 'docker rm -f spring-app-container 2>NUL || exit /b 0'
 
-                    if (isRunning) {
+                    echo 'Starting new Docker container...'
 
-                        echo "Container '${CONTAINER_NAME}' is already running. Skipping run."
-
-                    } else {
-
-                        def exists = bat(
-                            script: '@docker ps -a -q -f "name=^${CONTAINER_NAME}$"',
-                            returnStdout: true
-                        ).trim()
-
-                        if (exists) {
-                            echo "Container exists but is not running. Removing it..."
-                            bat "docker rm ${CONTAINER_NAME}"
-                        }
-
-                        echo "Starting new Docker container..."
-
-                        bat "docker run -d --name ${CONTAINER_NAME} -p ${APP_PORT}:8081 ${IMAGE_NAME}"
-                    }
+                    bat 'docker run -d --name spring-app-container -p 8083:8081 spring-app'
                 }
             }
         }
 
         stage('Show Container Status') {
             steps {
-                echo "Current Docker containers:"
-                bat "docker ps -a --filter name=${CONTAINER_NAME}"
+                echo 'Current Docker containers:'
+                bat 'docker ps -a --filter name=spring-app-container'
             }
         }
     }
 
     post {
-
         success {
-            echo "Spring Boot container is handled successfully."
+            echo 'Spring Boot container deployed successfully.'
         }
 
         failure {
-            echo "Something went wrong with the deployment."
+            echo 'Something went wrong with the deployment.'
         }
 
         always {
-            echo "Pipeline finished. Check logs above for final status."
+            echo 'Pipeline finished. Check logs above for final status.'
         }
     }
 }
