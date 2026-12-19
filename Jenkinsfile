@@ -30,11 +30,11 @@ pipeline {
     }
 }
 
-        stage('Build Docker Image') {
-            steps {
-                bat 'cd spring_jenkins_mysql_docker-main && docker build -f src/main/resources/Dockerfile -t %IMAGE_NAME% .'
-            }
-        }
+      stage('Build Docker Image') {
+    steps {
+        bat 'docker build -t spring-app .'
+    }
+}
 
         stage('Run Docker Container If Not Running') {
             steps {
