@@ -25,10 +25,10 @@ pipeline {
         }
 
         stage('Build JAR') {
-            steps {
-                bat 'cd spring_jenkins_mysql_docker-main && mvn clean package -DskipTests'
-            }
-        }
+    steps {
+        bat 'mvn clean package -DskipTests'
+    }
+}
 
         stage('Build Docker Image') {
             steps {
