@@ -9,7 +9,7 @@ pipeline {
     environment {
         IMAGE_NAME = 'spring-app'
         CONTAINER_NAME = 'spring-app-container'
-        APP_PORT = '8083'
+        APP_PORT = '8085'
     }
 
     stages {
@@ -46,7 +46,7 @@ pipeline {
 
                     echo 'Starting new Docker container...'
 
-                    bat 'docker run -d --name spring-app-container -p 8083:8081 spring-app'
+                    bat "docker run -d --name ${CONTAINER_NAME} -p ${APP_PORT}:8081 ${IMAGE_NAME}"
                 }
             }
         }
